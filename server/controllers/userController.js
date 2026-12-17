@@ -108,20 +108,19 @@ export const loginUser = async (req, res) => {
     }
 }
 
-
 export const logoutUser = async (req, res) => {
     try {
         res.clearCookie("token", {
             httpOnly: true,
-            secure: process.env.NODE_ENV !== "development",
-            sameSite: "strict",
+            secure: process.env.NODE_ENV === "production",
+            sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+            path: "/",
         })
 
         return res.status(200).json({
             status: true,
             message: "Logout successful",
         })
-
     } catch (error) {
         console.error("LOGOUT ERROR:", error)
 
@@ -131,7 +130,6 @@ export const logoutUser = async (req, res) => {
         })
     }
 }
-
 
 export const getTeamList = async (req, res) => {
     try {
