@@ -26,7 +26,17 @@ app.use(express.json())
 app.use(express.urlencoded({ extended: true }))
 
 app.use(cookieParser())
+
 app.use(morgan("dev"))
+
+// Backend health check
+app.get("/api/health", (req, res) => {
+    res.status(200).json({
+        status: true,
+        message: "TeamChecklist backend is running",
+        environment: process.env.NODE_ENV || "development",
+    })
+})
 
 app.use("/api", routes)
 
