@@ -3,24 +3,33 @@ import mongoose from "mongoose"
 
 export const dbConnection = async () => {
     try {
-        await mongoose.connect(process.env.MONGODB_URI)
+        if (mongoose.connection.readyState === 1) {
+            return
+        }
 
-        console.log("DB connection established")
+        await mongoose.connect(process.env.MONGODB_URI, {
+            serverSelectionTimeoutMS: 10000,
+        })
+
+        console.log("MongoDB connected successfully.")
     } catch (error) {
-        console.log("DB Error: " + error)
+        console.error("MongoDB connection failed:", error.message)
+        throw error
     }
 }
 
 export const createJWT = (res, userId) => {
-    const token = jwt.sign({ userId }, process.env.JWT_SECRET, {
-        expiresIn: "1d",
-    })
+    const token = jwt.sign(
+        { userId },
+        process.env.JWT_SECRET,
+        { expiresIn: "1d" }
+    )
 
-    // Change sameSite from strict to none when you deploy your app
     res.cookie("token", token, {
         httpOnly: true,
-        secure: process.env.NODE_ENV !== "development",
-        sameSite: "strict", //prevent CSRF attack
-        maxAge: 1 * 24 * 60 * 60 * 1000, //1 day
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        path: "/",
+        maxAge: 24 * 60 * 60 * 1000,
     })
 }

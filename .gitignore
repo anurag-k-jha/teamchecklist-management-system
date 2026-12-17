@@ -37,10 +37,13 @@ bower_components
 
 # Compiled binary addons (https://nodejs.org/api/addons.html)
 build/Release
+build/
+.vercel/
 
 # Dependency directories
 node_modules/
 jspm_packages/
+.DS_Store
 
 # Snowpack dependency directory (https://snowpack.dev/)
 web_modules/
@@ -71,6 +74,8 @@ web_modules/
 
 # dotenv environment variables file
 .env
+.env.*
+!.env.example
 .env.test
 .env.production
 
@@ -85,6 +90,7 @@ out
 # Nuxt.js build / generate output
 .nuxt
 dist
+dist/
 
 # Gatsby files
 .cache/

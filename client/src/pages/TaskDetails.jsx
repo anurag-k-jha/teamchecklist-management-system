@@ -41,7 +41,7 @@ const bgColor = {
     high: "bg-red-200",
     medium: "bg-yellow-200",
     low: "bg-blue-200",
-}
+} 
 
 const TABS = [
     { title: "Task Detail", icon: <FaTasks /> },

@@ -1,3 +1,5 @@
+import Login from "./pages/Login"
+import Register from "./pages/Register"
 import { Transition } from "@headlessui/react"
 import clsx from "clsx"
 import { Fragment, useRef } from "react"
@@ -7,7 +9,6 @@ import { Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom"
 import { Toaster } from "sonner"
 import Navbar from "./components/Navbar"
 import Sidebar from "./components/Sidebar"
-import Login from "./pages/Login"
 import TaskDetails from "./pages/TaskDetails"
 import Tasks from "./pages/Tasks"
 import Trash from "./pages/Trash"
@@ -113,6 +114,7 @@ function App() {
                 </Route>
 
                 <Route path="/log-in" element={<Login />} />
+                <Route path="/sign-up" element={<Register />} />
             </Routes>
 
             <Toaster richColors />

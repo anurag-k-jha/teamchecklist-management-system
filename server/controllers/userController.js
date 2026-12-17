@@ -3,95 +3,135 @@ import User from "../models/user.js"
 import { createJWT } from "../utils/index.js"
 import Notice from "../models/notification.js"
 
+
 export const registerUser = async (req, res) => {
     try {
-        const { name, email, password, isAdmin, role, title } = req.body
+        const { name, email, password, title, role } = req.body
 
-        const userExist = await User.findOne({ email })
-
-        if (userExist) {
+        if (!name || !email || !password || !title || !role) {
             return res.status(400).json({
                 status: false,
-                message: "User already exists",
+                message: "Please fill in all required fields.",
+            })
+        }
+
+        if (password.length < 8) {
+            return res.status(400).json({
+                status: false,
+                message: "Password must contain at least 8 characters.",
+            })
+        }
+
+        const normalizedEmail = email.trim().toLowerCase()
+
+        const existingUser = await User.findOne({
+            email: normalizedEmail,
+        })
+
+        if (existingUser) {
+            return res.status(409).json({
+                status: false,
+                message: "An account with this email already exists.",
             })
         }
 
         const user = await User.create({
-            name,
-            email,
+            name: name.trim(),
+            email: normalizedEmail,
             password,
-            isAdmin,
-            role,
-            title,
+            title: title.trim(),
+            role: role.trim(),
+            isAdmin: false,
         })
 
-        if (user) {
-            isAdmin ? createJWT(res, user._id) : null
+        createJWT(res, user._id)
 
-            user.password = undefined
+        const safeUser = user.toObject()
+        delete safeUser.password
 
-            res.status(201).json(user)
-        } else {
-            return res
-                .status(400)
-                .json({ status: false, message: "Invalid user data" })
-        }
+        return res.status(201).json(safeUser)
+
     } catch (error) {
-        console.log(error)
-        return res.status(400).json({ status: false, message: error.message })
+        console.error("REGISTER CONTROLLER ERROR:", error)
+
+        return res.status(500).json({
+            status: false,
+            message: "Registration failed. Please try again.",
+        })
     }
 }
+
 
 export const loginUser = async (req, res) => {
     try {
         const { email, password } = req.body
 
-        const user = await User.findOne({ email })
-
-        if (!user) {
-            return res
-                .status(401)
-                .json({ status: false, message: "Invalid email or password." })
-        }
-
-        if (!user?.isActive) {
-            return res.status(401).json({
+        if (!email || !password) {
+            return res.status(400).json({
                 status: false,
-                message:
-                    "User account has been deactivated, contact the administrator",
+                message: "Email and password are required.",
             })
         }
 
-        if (user && user.password === password) {
-            createJWT(res, user._id)
+        const user = await User.findOne({
+            email: email.trim().toLowerCase(),
+        })
 
-            user.password = undefined
-
-            res.status(200).json(user)
-        } else {
-            return res
-                .status(401)
-                .json({ status: false, message: "Invalid email or password" })
+        if (!user || !(await user.matchPassword(password))) {
+            return res.status(401).json({
+                status: false,
+                message: "Invalid email or password.",
+            })
         }
+
+        if (!user.isActive) {
+            return res.status(401).json({
+                status: false,
+                message: "Your account has been deactivated.",
+            })
+        }
+
+        createJWT(res, user._id)
+
+        const safeUser = user.toObject()
+        delete safeUser.password
+
+        return res.status(200).json(safeUser)
+
     } catch (error) {
-        console.log(error)
-        return res.status(400).json({ status: false, message: error.message })
+        console.error("LOGIN ERROR:", error)
+
+        return res.status(500).json({
+            status: false,
+            message: "Login failed. Please try again.",
+        })
     }
 }
+
 
 export const logoutUser = async (req, res) => {
     try {
-        res.cookie("token", "", {
-            htttpOnly: true,
-            expires: new Date(0),
+        res.clearCookie("token", {
+            httpOnly: true,
+            secure: process.env.NODE_ENV !== "development",
+            sameSite: "strict",
         })
 
-        res.status(200).json({ message: "Logout successful" })
+        return res.status(200).json({
+            status: true,
+            message: "Logout successful",
+        })
+
     } catch (error) {
-        console.log(error)
-        return res.status(400).json({ status: false, message: error.message })
+        console.error("LOGOUT ERROR:", error)
+
+        return res.status(500).json({
+            status: false,
+            message: "Logout failed.",
+        })
     }
 }
+
 
 export const getTeamList = async (req, res) => {
     try {

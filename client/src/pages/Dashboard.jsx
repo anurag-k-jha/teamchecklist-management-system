@@ -33,7 +33,7 @@ const TaskTable = ({ tasks }) => {
             </tr>
         </thead>
     )
-
+    
     const TableRow = ({ task }) => (
         <tr className="border-b border-gray-300 text-gray-600 hover:bg-gray-300/10">
             <td className="py-2">
